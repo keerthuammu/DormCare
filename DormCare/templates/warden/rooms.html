@@ -1,0 +1,492 @@
+{% extends 'warden/base.html' %}
+{% block title %}Room Inventory — DormCare{% endblock %}
+{% block content %}
+
+<main class="px-20 pb-20">
+  <!-- Header -->
+  <header class="flex justify-between items-start mb-10 pt-8">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-secondary mb-1">
+        {% if hostel %}{{ hostel.name }}{% endif %}
+      </p>
+      <h1 class="font-display-lg text-4xl mb-1">
+        Room <i class="font-light">Inventory</i>
+      </h1>
+      <p class="text-secondary text-sm">Monitor room occupancy and capacity.</p>
+    </div>
+    
+    <!-- Stats Row -->
+    <div class="flex gap-4">
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">Capacity</p>
+        <p class="text-2xl font-black text-on-surface">{{ total_capacity }}</p>
+      </div>
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">Occupied</p>
+        <p class="text-2xl font-black text-primary">{{ total_occupied }}</p>
+      </div>
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">Available</p>
+        <p class="text-2xl font-black {% if total_vacant < 5 %}text-error{% endif %}">{{ total_vacant }}</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter/Actions -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 text-xs font-bold text-secondary">
+        <span class="w-2 h-2 rounded-full bg-error"></span> Full
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold text-secondary">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span> Partial
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold text-secondary">
+        <span class="w-2 h-2 rounded-full bg-primary"></span> Empty
+      </div>
+    </div>
+    
+    <button onclick="openAddRoomModal()" class="bg-black text-white px-6 py-2 rounded-full text-xs font-bold hover:scale-105 transition-all flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">add</span> New Room
+    </button>
+  </div>
+
+  <!-- Rooms Table -->
+  <div class="bg-white rounded-3xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] overflow-hidden border border-zinc-100">
+    {% if rooms %}
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-zinc-50 bg-zinc-50/30">
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Room Number</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Occupancy</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Type / Capacity</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Status</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-50">
+        {% for r in rooms %}
+        <tr class="group hover:bg-surface-container-low transition-colors">
+          <td class="px-8 py-6">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center font-black text-on-surface">
+                {{ r.obj.room_number }}
+              </div>
+              <span class="text-xs font-medium text-secondary">Floor {{ r.obj.floor }}</span>
+            </div>
+          </td>
+          <td class="px-8 py-6">
+            <div class="w-48">
+              <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                <span class="text-secondary">{{ r.occupied }} / {{ r.obj.capacity }} Residents</span>
+                <span class="{% if r.pct >= 100 %}text-error{% elif r.pct > 0 %}text-amber-600{% else %}text-primary{% endif %}">{{ r.pct }}%</span>
+              </div>
+              <div class="w-full bg-zinc-100 rounded-full h-1.5">
+                <div class="h-1.5 rounded-full transition-all duration-500
+                  {% if r.pct >= 100 %}bg-error{% elif r.pct > 0 %}bg-amber-400{% else %}bg-primary{% endif %}"
+                  style="width: {{ r.pct }}%"></div>
+              </div>
+            </div>
+          </td>
+          <td class="px-8 py-6">
+            <p class="text-sm font-bold text-on-surface">
+              {% if r.obj.capacity == 1 %}Single Room{% elif r.obj.capacity == 2 %}Double Room{% elif r.obj.capacity == 3 %}Triple Room{% else %}Dormitory{% endif %}
+            </p>
+            <p class="text-xs text-secondary">{{ r.obj.capacity }} Total Beds</p>
+          </td>
+          <td class="px-8 py-6">
+            {% if r.status == 'full' %}
+            <span class="px-3 py-1 rounded-full bg-error-container text-on-error-container text-[10px] font-bold uppercase tracking-wider">No Vacancy</span>
+            {% elif r.status == 'empty' %}
+            <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-wider">Available</span>
+            {% else %}
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wider">{{ r.vacant }} Vacant</span>
+            {% endif %}
+          </td>
+          <td class="px-8 py-6">
+            <div class="flex items-center gap-2">
+              {% if r.occupied > 0 %}
+              <button onclick="openResidentsModal({{ r.obj.id }}, '{{ r.obj.room_number }}', {{ r.residents|safe }})" class="w-8 h-8 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-black hover:text-white transition-all shadow-sm" title="Manage Residents">
+                <span class="material-symbols-outlined text-sm">group</span>
+              </button>
+              {% endif %}
+              
+              {% if r.vacant > 0 %}
+              <button onclick="openAllocateModal({{ r.obj.id }}, '{{ r.obj.room_number }}')" class="bg-primary text-white px-4 py-1.5 rounded-full text-[10px] font-bold hover:scale-105 transition-all flex items-center gap-1.5 shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[14px]">person_add</span> Allocate
+              </button>
+              {% endif %}
+              
+              <button onclick="openEditRoomModal({{ r.obj.id }}, '{{ r.obj.room_number }}', {{ r.obj.floor }}, {{ r.obj.capacity }})" class="w-8 h-8 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 transition-all shadow-sm" title="Edit Room">
+                <span class="material-symbols-outlined text-sm">edit</span>
+              </button>
+              
+              <button onclick="openDeleteRoomModal({{ r.obj.id }}, '{{ r.obj.room_number }}', {{ r.occupied }})" class="w-8 h-8 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-error hover:bg-error hover:text-white transition-all shadow-sm" title="Delete Room">
+                <span class="material-symbols-outlined text-sm">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-3xl text-secondary">bed</span>
+      </div>
+      <h3 class="font-bold text-lg">No rooms assigned</h3>
+      <p class="text-secondary text-sm max-w-xs">This hostel has no rooms registered in the system.</p>
+    </div>
+    {% endif %}
+  </div>
+</main>
+
+<!-- Add Room Modal -->
+<div id="addRoomModal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeAddRoomModal()"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in fade-in zoom-in duration-300 pointer-events-auto">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-display-lg text-2xl">Add New <i class="font-light">Room</i></h2>
+          <button onclick="closeAddRoomModal()" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-black hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        
+        <form id="addRoomForm" class="space-y-4">
+          {% csrf_token %}
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Room Number</label>
+            <input type="text" name="room_number" required placeholder="e.g. 101" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Floor</label>
+              <input type="number" name="floor" required placeholder="e.g. 1" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Capacity</label>
+              <select name="capacity" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+                <option value="1">1 Bed</option>
+                <option value="2" selected>2 Beds</option>
+                <option value="3">3 Beds</option>
+                <option value="4">4 Beds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4">
+            <button type="submit" class="w-full bg-black text-white rounded-2xl py-4 font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-black/10">
+              Create Room
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Room Modal -->
+<div id="editRoomModal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeEditRoomModal()"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in fade-in zoom-in duration-300 pointer-events-auto">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-display-lg text-2xl">Edit <i class="font-light">Room</i></h2>
+          <button onclick="closeEditRoomModal()" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-black hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        
+        <form id="editRoomForm" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="room_id" id="editRoomId">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Room Number</label>
+            <input type="text" name="room_number" id="editRoomNumber" required placeholder="e.g. 101" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Floor</label>
+              <input type="number" name="floor" id="editRoomFloor" required placeholder="e.g. 1" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Capacity</label>
+              <select name="capacity" id="editRoomCapacity" class="w-full bg-surface-container-low border-none rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all">
+                <option value="1">1 Bed</option>
+                <option value="2">2 Beds</option>
+                <option value="3">3 Beds</option>
+                <option value="4">4 Beds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4">
+            <button type="submit" class="w-full bg-black text-white rounded-2xl py-4 font-bold hover:bg-zinc-800 transition-all shadow-xl shadow-black/10">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Room Modal -->
+<div id="deleteRoomModal" class="fixed inset-0 z-[110] hidden">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity" onclick="closeDeleteRoomModal()"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden border border-zinc-100 animate-in fade-in zoom-in duration-300 pointer-events-auto">
+      <div class="p-8 text-center">
+        <div class="w-20 h-20 rounded-full bg-error/10 flex items-center justify-center mx-auto mb-6">
+          <span class="material-symbols-outlined text-error text-4xl">warning</span>
+        </div>
+        <h2 class="font-display-lg text-2xl mb-2">Delete <i class="font-light text-secondary">Room <span id="deleteRoomNumberText"></span></i>?</h2>
+        <p class="text-secondary text-sm mb-8" id="deleteRoomMessage">This action cannot be undone.</p>
+        
+        <div class="flex flex-col gap-3">
+          <button id="confirmDeleteBtn" class="w-full bg-error text-white rounded-2xl py-4 font-bold hover:bg-red-700 transition-all shadow-xl shadow-error/20">
+            Yes, Delete Room
+          </button>
+          <button onclick="closeDeleteRoomModal()" class="w-full bg-surface-container text-on-surface rounded-2xl py-4 font-bold hover:bg-zinc-200 transition-all">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Allocate Student Modal -->
+<div id="allocateModal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeAllocateModal()"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in fade-in zoom-in duration-300 pointer-events-auto">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-display-lg text-2xl">Allocate <i class="font-light text-secondary">to Room <span id="targetRoomNumber"></span></i></h2>
+          <button onclick="closeAllocateModal()" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-black hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        
+        <form id="allocateForm" class="space-y-6">
+          {% csrf_token %}
+          <input type="hidden" name="room_id" id="targetRoomId">
+          
+          <div class="space-y-3">
+            <label class="text-[10px] font-bold uppercase tracking-widest text-secondary ml-1">Select Resident</label>
+            {% if unallocated_students %}
+            <div class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+              {% for s in unallocated_students %}
+              <label class="relative flex items-center p-4 rounded-2xl border border-zinc-100 hover:border-primary/30 hover:bg-primary/5 cursor-pointer transition-all group">
+                <input type="radio" name="student_id" value="{{ s.id }}" required class="w-4 h-4 text-primary focus:ring-primary border-zinc-300">
+                <div class="ml-4">
+                  <p class="text-sm font-bold">{{ s.user.get_full_name|default:s.user.username }}</p>
+                  <p class="text-[10px] text-secondary uppercase tracking-wider">{{ s.department }} • Year {{ s.year }}</p>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="py-10 text-center bg-surface-container-low rounded-2xl border border-dashed border-zinc-200">
+              <span class="material-symbols-outlined text-secondary mb-2">person_off</span>
+              <p class="text-xs text-secondary">No unallocated students found.</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" {% if not unallocated_students %}disabled{% endif %} class="w-full bg-black text-white rounded-2xl py-4 font-bold hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 disabled:cursor-not-allowed transition-all shadow-xl shadow-black/10">
+              Confirm Allocation
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Residents Modal -->
+<div id="residentsModal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeResidentsModal()"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in fade-in zoom-in duration-300 pointer-events-auto">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-display-lg text-2xl">Room <span id="resRoomNumber"></span> <i class="font-light text-secondary">Residents</i></h2>
+          <button onclick="closeResidentsModal()" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-black hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+        
+        <div id="residentsList" class="space-y-3 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
+          <!-- Dynamic residents list -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Modal toggle functions
+  function openAddRoomModal() {
+    document.getElementById('addRoomModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeAddRoomModal() {
+    document.getElementById('addRoomModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  function openEditRoomModal(id, number, floor, capacity) {
+    document.getElementById('editRoomId').value = id;
+    document.getElementById('editRoomNumber').value = number;
+    document.getElementById('editRoomFloor').value = floor;
+    document.getElementById('editRoomCapacity').value = capacity;
+    document.getElementById('editRoomModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeEditRoomModal() {
+    document.getElementById('editRoomModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  function openDeleteRoomModal(id, number, occupied) {
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    const message = document.getElementById('deleteRoomMessage');
+    document.getElementById('deleteRoomNumberText').innerText = number;
+    
+    if (occupied > 0) {
+      message.innerText = "Cannot delete a room that still has residents. Please remove all residents first.";
+      message.classList.add('text-error');
+      confirmBtn.classList.add('hidden');
+    } else {
+      message.innerText = "This action cannot be undone. All data associated with this room will be permanently removed.";
+      message.classList.remove('text-error');
+      confirmBtn.classList.remove('hidden');
+      confirmBtn.onclick = () => deleteRoom(id);
+    }
+    
+    document.getElementById('deleteRoomModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDeleteRoomModal() {
+    document.getElementById('deleteRoomModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  function openAllocateModal(roomId, roomNumber) {
+    document.getElementById('targetRoomId').value = roomId;
+    document.getElementById('targetRoomNumber').innerText = roomNumber;
+    document.getElementById('allocateModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeAllocateModal() {
+    document.getElementById('allocateModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  function openResidentsModal(roomId, roomNumber, residents) {
+    document.getElementById('resRoomNumber').innerText = roomNumber;
+    const list = document.getElementById('residentsList');
+    list.innerHTML = '';
+    
+    residents.forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'flex justify-between items-center p-4 bg-surface-container-low rounded-2xl border border-zinc-100';
+      item.innerHTML = `
+        <div>
+          <p class="text-sm font-bold">${r.name}</p>
+          <p class="text-[10px] text-secondary uppercase tracking-wider">${r.dept || 'N/A'}</p>
+        </div>
+        <button onclick="deallocateStudent(${r.id})" class="text-error hover:bg-error/10 p-2 rounded-full transition-colors" title="Remove from Room">
+          <span class="material-symbols-outlined text-sm">person_remove</span>
+        </button>
+      `;
+      list.appendChild(item);
+    });
+    
+    document.getElementById('residentsModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeResidentsModal() {
+    document.getElementById('residentsModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  // AJAX Actions
+  async function apiCall(url, data) {
+    const response = await fetch(url, {
+      method: 'POST',
+      body: data,
+      headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+    });
+    return await response.json();
+  }
+
+  // Room Create
+  document.getElementById('addRoomForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const result = await apiCall('/rooms/create/', new FormData(e.target));
+    if (result.success) location.reload();
+    else alert(Object.values(result.errors || {}).flat().join('\n') || result.error || 'Failed to create room');
+  });
+
+  // Room Edit
+  document.getElementById('editRoomForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editRoomId').value;
+    const result = await apiCall(`/rooms/${id}/update/`, new FormData(e.target));
+    if (result.success) location.reload();
+    else alert(result.error || 'Failed to update room');
+  });
+
+  // Room Delete
+  async function deleteRoom(id) {
+    const result = await apiCall(`/rooms/${id}/delete/`, new FormData());
+    if (result.success) location.reload();
+    else alert(result.error || 'Failed to delete room');
+  }
+
+  // Allocate Student
+  document.getElementById('allocateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const result = await apiCall('{% url "warden_allocate_student" %}', new FormData(e.target));
+    if (result.success) location.reload();
+    else alert(result.error || 'Allocation failed');
+  });
+
+  // Deallocate Student
+  async function deallocateStudent(id) {
+    if (!confirm('Are you sure you want to remove this student from the room?')) return;
+    const formData = new FormData();
+    formData.append('student_id', id);
+    const result = await apiCall('{% url "warden_deallocate_student" %}', formData);
+    if (result.success) location.reload();
+    else alert(result.error || 'Deallocation failed');
+  }
+</script>
+
+<style>
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #e2e2e2;
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #d1d1d1;
+  }
+</style>
+{% endblock %}

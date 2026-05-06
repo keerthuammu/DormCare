@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% block main_classes %}{% endblock %}
+{% block content %}
+<main>
+<!-- Hero Section -->
+<section class="pt-40 pb-20 px-6 max-w-7xl mx-auto">
+<div class="relative overflow-hidden rounded-xl h-[700px] flex items-center justify-center">
+<img alt="Hostel Campus" class="absolute inset-0 w-full h-full object-cover brightness-75 scale-105" data-alt="A stunning, wide-angle architectural photograph of a premium, multi-story modern student residence. The building features sleek glass facades, warm wooden architectural accents, and integrated greenery on balconies. The setting is a clean, minimalist urban campus during twilight, with soft interior lights glowing warmly, embodying a sophisticated 'HostelHub' luxury hospitality brand aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmqpZ-De4a0yXUPkk013sgjQUwCq8qwABs93yO9lOcYCn2t1jiU94USaBM3q1XZ1v4yvCPiBMTS3giyn5PpbwKHk9ejwBw6Z9Tbn6FwAyr0nIRwWujp6fN-djwkB-VMePcq4LEfdfWmZhcvsknHvPcnu4_OKJsGw5W6BJsRXUeAhT2yuBDoPdybaFdxsNbCWTdh5J2pmiiQfRafKPwdfkv2TJPYJFkPEA1HysWFwIk6mDFR-3Vp1cFHGORF7qXrFLshmRyIwhaBtk"/>
+<div class="relative z-10 text-center px-6">
+<h1 class="font-display-xl text-display-xl text-white max-w-4xl mx-auto">
+                        Smart Living, <span class="text-editorial-italic font-light">Better</span> Hostel Experience
+                    </h1>
+</div>
+<!-- Hero Floating Widgets -->
+<div class="absolute bottom-12 left-12 glass-card rounded-lg p-6 flex flex-col gap-1 shadow-lg">
+<span class="text-label-caps text-on-surface-variant">Resolution</span>
+<span class="font-headline-md text-headline-md text-on-surface">87% resolved</span>
+</div>
+<div class="absolute top-12 right-12 glass-card rounded-lg p-6 flex items-center gap-4 shadow-lg">
+<div class="flex -space-x-3">
+<div class="w-10 h-10 rounded-full border-2 border-white bg-slate-200"></div>
+<div class="w-10 h-10 rounded-full border-2 border-white bg-slate-300"></div>
+<div class="w-10 h-10 rounded-full border-2 border-white bg-slate-400"></div>
+</div>
+<div>
+<span class="block font-headline-md text-headline-md text-on-surface">4.8</span>
+<span class="text-label-caps text-on-surface-variant uppercase">Student Rating</span>
+</div>
+</div>
+<div class="absolute bottom-12 right-12 glass-card rounded-lg p-6 flex flex-col gap-1 shadow-lg">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary animate-pulse"></div>
+<span class="text-label-caps text-on-surface-variant">Availability</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface">42 vacant</span>
+</div>
+</div>
+</section>
+<!-- Role Cards Section -->
+<section class="py-section-gap px-6 max-w-7xl mx-auto">
+<div class="mb-24 text-center">
+<span class="text-label-caps text-primary uppercase mb-4 block">Ecosystem</span>
+<h2 class="font-display-lg text-display-lg text-on-surface">Built for <span class="text-editorial-italic font-light">Every</span> Role</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter items-start">
+<!-- Warden Card -->
+<div class="bg-surface-container-lowest p-card-padding rounded-lg shadow-[0_40px_100px_-15px_rgba(0,0,0,0.04)] transform transition-all hover:scale-[1.02] mt-12">
+<div class="w-16 h-16 bg-primary-container rounded-full flex items-center justify-center mb-8">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-6">Hostel Warden</h3>
+<p class="text-body-lg text-on-surface-variant mb-8">Direct oversight and real-time incident management for safety and discipline.</p>
+<ul class="space-y-4">
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            Quick resolution workflows
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            Inventory &amp; Facility tracking
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            Broadcast announcements
+                        </li>
+</ul>
+</div>
+<!-- Admin Card (Primary Focus) -->
+<div class="bg-primary text-on-primary p-card-padding rounded-lg shadow-[0_60px_120px_-20px_rgba(83,102,0,0.15)] transform transition-all hover:scale-[1.02]">
+<div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-8">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-6">Central Admin</h3>
+<p class="text-body-lg opacity-80 mb-8">The command center for cross-campus performance analytics and strategic resource planning.</p>
+<ul class="space-y-4">
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary-container text-sm">check_circle</span>
+                            Unified revenue dashboard
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary-container text-sm">check_circle</span>
+                            Staff efficiency metrics
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary-container text-sm">check_circle</span>
+                            Automated fee collection
+                        </li>
+</ul>
+</div>
+<!-- Student Card -->
+<div class="bg-surface-container-lowest p-card-padding rounded-lg shadow-[0_40px_100px_-15px_rgba(0,0,0,0.04)] transform transition-all hover:scale-[1.02] mt-24">
+<div class="w-16 h-16 bg-secondary-container rounded-full flex items-center justify-center mb-8">
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-6">Student</h3>
+<p class="text-body-lg text-on-surface-variant mb-8">A seamless, mobile-first experience to manage their living and voice concerns.</p>
+<ul class="space-y-4">
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            One-tap complaint filing
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            Room swap requests
+                        </li>
+<li class="flex items-center gap-3 text-body-md">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                            Digital gate passes
+                        </li>
+</ul>
+</div>
+</div>
+</section>
+<!-- Features Bento Grid -->
+<section class="py-section-gap px-6 bg-surface-container-low overflow-hidden">
+<div class="max-w-7xl mx-auto">
+<div class="mb-24 flex flex-col md:flex-row justify-between items-end gap-8">
+<div>
+<span class="text-label-caps text-primary uppercase mb-4 block">Features</span>
+<h2 class="font-display-lg text-display-lg text-on-surface max-w-2xl">Everything You Need in <span class="text-editorial-italic font-light">One</span> Place</h2>
+</div>
+<p class="text-body-lg text-on-surface-variant max-w-sm mb-4">A unified ecosystem that replaces fragmented spreadsheets and manual logs with data-driven hospitality.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Room Allocation -->
+<div class="md:col-span-8 bg-white p-card-padding rounded-lg flex flex-col md:flex-row gap-8 items-center overflow-hidden border border-outline-variant/30">
+<div class="flex-1">
+<h3 class="font-headline-md text-headline-md mb-4">Intelligent Room Allocation</h3>
+<p class="text-body-md text-on-surface-variant">Automate pairing based on student preferences, course schedules, and behavioral profiles to ensure harmonious living environments.</p>
+</div>
+<div class="flex-1 w-full relative h-64 bg-surface-container rounded-lg p-6">
+<div class="absolute inset-x-6 top-6 bg-white p-4 rounded shadow-sm flex justify-between items-center">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary-container"></div>
+<div class="space-y-1">
+<div class="h-2 w-24 bg-slate-200 rounded"></div>
+<div class="h-2 w-16 bg-slate-100 rounded"></div>
+</div>
+</div>
+<span class="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full uppercase">Assigned</span>
+</div>
+<div class="absolute inset-x-6 top-24 bg-white p-4 rounded shadow-sm flex justify-between items-center opacity-60">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-200"></div>
+<div class="space-y-1">
+<div class="h-2 w-24 bg-slate-200 rounded"></div>
+<div class="h-2 w-16 bg-slate-100 rounded"></div>
+</div>
+</div>
+<span class="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full uppercase">Pending</span>
+</div>
+</div>
+</div>
+<!-- Complaint Tracking -->
+<div class="md:col-span-4 bg-primary-container p-card-padding rounded-lg flex flex-col justify-between">
+<div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-12">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">troubleshoot</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-primary-container mb-4">Real-time Resolution</h3>
+<p class="text-body-md text-on-primary-container/80">Track complaints from reporting to repair with transparent, time-stamped status updates for students.</p>
+</div>
+</div>
+<!-- Small Features -->
+<div class="md:col-span-4 bg-white p-card-padding rounded-lg border border-outline-variant/30">
+<span class="material-symbols-outlined text-primary mb-6" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<h4 class="font-headline-md text-xl mb-3">Mess Management</h4>
+<p class="text-body-md text-on-surface-variant">Digital meal coupons, menu planning, and waste tracking tools.</p>
+</div>
+<div class="md:col-span-4 bg-white p-card-padding rounded-lg border border-outline-variant/30">
+<span class="material-symbols-outlined text-primary mb-6" style="font-variation-settings: 'FILL' 1;">payments</span>
+<h4 class="font-headline-md text-xl mb-3">Finance Suite</h4>
+<p class="text-body-md text-on-surface-variant">Transparent fee structures, online payments, and automated late-fee calculation.</p>
+</div>
+<div class="md:col-span-4 bg-white p-card-padding rounded-lg border border-outline-variant/30">
+<span class="material-symbols-outlined text-primary mb-6" style="font-variation-settings: 'FILL' 1;">shield_person</span>
+<h4 class="font-headline-md text-xl mb-3">Security Control</h4>
+<p class="text-body-md text-on-surface-variant">Biometric integration, guest logging, and digital gate pass approval systems.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Rooms Preview Section -->
+<section class="py-section-gap px-6 max-w-7xl mx-auto">
+<div class="mb-24 text-center">
+<span class="text-label-caps text-primary uppercase mb-4 block">Inventory</span>
+<h2 class="font-display-lg text-display-lg text-on-surface">Luxury <span class="text-editorial-italic font-light">Spaces</span></h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<!-- Room 101 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-lg aspect-[4/5] mb-6">
+<img alt="Luxury Single Room" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A meticulously designed luxury single hostel room with a large floor-to-ceiling window showcasing a lush campus garden. The interior features warm oak wood floors, a minimalist white workspace with an ergonomic chair, and high-quality grey linen bedding. The lighting is soft and natural, emphasizing a high-end, boutique hotel aesthetic for modern student living." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5KYLP4W9sMbfiVPdojOMO5L2eEgSH5H-QuKuFP3l7nvauzxKTrusFQZs27dOTfNzvqkbaMQmhQekMaV4g0jfy1VXivdLXRJm6nMFPSIrePqsRqig3patP0NbOwe6CwUshshBiNNxja8F0EjdlISCMB1Vms6LwYOi4rwLSrEX-l3jw8KAtxkc8mBwo8GKZOrLF4ZTtGD-M3CzPDE1Okntk7ULAqUu_TGGJmxHlswI6EwmM-OJ5tVMlXuXPzEWqY1B8MR2sZGMmpzs"/>
+<div class="absolute top-6 right-6 glass-card px-4 py-1.5 rounded-full text-label-caps text-on-surface">Room 101</div>
+<div class="absolute bottom-6 left-6 flex gap-2">
+<span class="bg-primary text-on-primary text-[10px] px-3 py-1 rounded-full uppercase tracking-widest font-bold">Available</span>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<h4 class="font-headline-md text-2xl">Executive Suite</h4>
+<p class="text-body-md text-on-surface-variant">Private Balcony • Smart Lighting</p>
+</div>
+<span class="font-headline-md text-primary">$450/mo</span>
+</div>
+</div>
+<!-- Room 102 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-lg aspect-[4/5] mb-6">
+<img alt="Twin Sharing Room" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A modern twin-sharing hostel room with symmetrical layout and neutral tones. Each side has a private storage unit and integrated desk. The aesthetic is clean and high-end with soft ambient lighting and designer accent lamps. The space feels premium and organized, reflecting the quality of management and care provided by the platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7ESnzg8DtJ3TUmLbaUkLERQI-Po5XGNmTlLaw6Wbo478kg4OgrX0yTk3weweNyd9swsIcXy8ilGxlHhF0NkUyMfkjI1U6naZDcahds3wim7HJal65fcxlR2ZgLrzMdmK3pwxyOs_djuG2pI9citfQlRMeKYyTrtz7YCFjdPiF8FxrSzvEvGa62HnW6HrKONVXjptV3h02-QGidBKRFKPOZy1aen707xBpbC1QejnaQeeRJ-QG5ro8m1H3izFBmcOA37hzcAUQQsg"/>
+<div class="absolute top-6 right-6 glass-card px-4 py-1.5 rounded-full text-label-caps text-on-surface">Room 102</div>
+<div class="absolute bottom-6 left-6 flex gap-2">
+<span class="bg-error text-white text-[10px] px-3 py-1 rounded-full uppercase tracking-widest font-bold">Occupied</span>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<h4 class="font-headline-md text-2xl">Twin Deluxe</h4>
+<p class="text-body-md text-on-surface-variant">En-suite Bath • High Speed Wifi</p>
+</div>
+<span class="font-headline-md text-primary">$320/mo</span>
+</div>
+</div>
+<!-- Room 103 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-lg aspect-[4/5] mb-6">
+<img alt="Standard Single Room" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A bright and airy standard single room with minimalist white walls and light-toned furniture. A large window brings in ample morning light, creating a productive atmosphere. The room is styled with editorial precision, featuring clean lines and a sense of calm efficiency that characterizes the HostelHub lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSlLTwo4H098PazW0WQWYitePTEEwi6Kx8NmiV62xedWYi8eyOxhDr8uJP1uUhbS64D8yG2_vAgpPpjw7SG9J7wtdahaFT06WbCRXbyQ7_IVCy9LeAh2MO9RJ41cbkf_-Fmx2T5-3we9BCIhe7QVUYF4eYyFV-CvWUsExjTUYuVEKZXfmgYRzUl-YCAJIaszOJVFIzM0JfVJS6SO8hykNbiCttE02uK9LscEzJaqXTbboidQzS7HpILxQmBHuLZwJvDTvzwBr2KsU"/>
+<div class="absolute top-6 right-6 glass-card px-4 py-1.5 rounded-full text-label-caps text-on-surface">Room 103</div>
+<div class="absolute bottom-6 left-6 flex gap-2">
+<span class="bg-primary text-on-primary text-[10px] px-3 py-1 rounded-full uppercase tracking-widest font-bold">Available</span>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<h4 class="font-headline-md text-2xl">Premier Studio</h4>
+<p class="text-body-md text-on-surface-variant">Kitchenette • Desk View</p>
+</div>
+<span class="font-headline-md text-primary">$380/mo</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Workflow Timeline -->
+<section class="py-section-gap px-6 bg-surface-container-highest">
+<div class="max-w-7xl mx-auto">
+<div class="mb-24 text-center">
+<span class="text-label-caps text-primary uppercase mb-4 block">Workflow</span>
+<h2 class="font-display-lg text-display-lg text-on-surface">Resolution in <span class="text-editorial-italic font-light">Minutes</span></h2>
+</div>
+<div class="relative flex flex-col md:flex-row gap-8">
+<!-- Timeline Line (Desktop) -->
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-[1px] bg-outline-variant/30 -translate-y-1/2"></div>
+<div class="relative z-10 flex-1 glass-card p-10 rounded-lg shadow-sm border border-white/40">
+<div class="w-14 h-14 bg-white rounded-full flex items-center justify-center mb-8 shadow-inner">
+<span class="text-headline-md font-bold text-primary">01</span>
+</div>
+<h3 class="font-headline-md text-2xl mb-4">Report Issue</h3>
+<p class="text-body-md text-on-surface-variant">Student snaps a photo and submits a complaint via the mobile app in under 30 seconds.</p>
+</div>
+<div class="relative z-10 flex-1 glass-card p-10 rounded-lg shadow-sm border border-white/40">
+<div class="w-14 h-14 bg-white rounded-full flex items-center justify-center mb-8 shadow-inner">
+<span class="text-headline-md font-bold text-primary">02</span>
+</div>
+<h3 class="font-headline-md text-2xl mb-4">Auto-Assignment</h3>
+<p class="text-body-md text-on-surface-variant">System instantly notifies the Warden and the relevant maintenance staff member based on category.</p>
+</div>
+<div class="relative z-10 flex-1 glass-card p-10 rounded-lg shadow-sm border border-white/40">
+<div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center mb-8 shadow-inner">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+<h3 class="font-headline-md text-2xl mb-4">Final Resolution</h3>
+<p class="text-body-md text-on-surface-variant">Maintenance completes work, takes a 'proof' photo, and the student confirms resolution on their app.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonials -->
+<section class="py-section-gap px-6 max-w-7xl mx-auto overflow-hidden">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter items-center">
+<div class="md:col-span-5">
+<span class="text-label-caps text-primary uppercase mb-4 block">Success Stories</span>
+<h2 class="font-display-lg text-display-lg text-on-surface mb-8">What Our <span class="text-editorial-italic font-light">Residents</span> Say</h2>
+<p class="text-body-lg text-on-surface-variant mb-12">We don't just manage buildings; we curate lives. Hear from the students who experience the HostelHub difference daily.</p>
+<div class="flex gap-4">
+<button class="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<button class="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="md:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="bg-white p-card-padding rounded-lg shadow-[0_40px_100px_-15px_rgba(0,0,0,0.04)] mt-12">
+<div class="flex items-center gap-1 text-primary mb-6">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="text-body-lg text-on-surface mb-8">"The complaint system is a lifesaver. My AC stopped working at 10 PM, I reported it, and it was fixed by 9 AM the next day. Unheard of in a hostel!"</p>
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-slate-200"></div>
+<div>
+<h5 class="font-bold text-on-surface">Alex Rivera</h5>
+<span class="text-label-caps text-on-surface-variant">Computer Science, Year 3</span>
+</div>
+</div>
+</div>
+<div class="bg-white p-card-padding rounded-lg shadow-[0_40px_100px_-15px_rgba(0,0,0,0.04)]">
+<div class="flex items-center gap-1 text-primary mb-6">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="text-body-lg text-on-surface mb-8">"Booking my room and paying fees is finally transparent. I can track exactly where my money goes, and the gate pass system is so convenient."</p>
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-slate-300"></div>
+<div>
+<h5 class="font-bold text-on-surface">Priya Sharma</h5>
+<span class="text-label-caps text-on-surface-variant">Design, Year 2</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+{% endblock %}

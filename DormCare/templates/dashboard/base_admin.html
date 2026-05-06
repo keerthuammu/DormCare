@@ -1,0 +1,40 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block sidebar_subtitle %}Admin Suite{% endblock %}
+{% block sidebar_links %}
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'admin_dashboard' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'admin_dashboard' %}">
+<span class="material-symbols-outlined">analytics</span>
+Analytics
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'hostel_list' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'hostel_list' %}">
+<span class="material-symbols-outlined">domain</span>
+Hostels
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'warden_list' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'warden_list' %}">
+<span class="material-symbols-outlined">badge</span>
+Wardens
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'student_list' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'student_list' %}">
+<span class="material-symbols-outlined">groups</span>
+Students
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'room_list' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'room_list' %}">
+<span class="material-symbols-outlined">bed</span>
+Rooms
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full {% if request.resolver_match.url_name == 'complaint_list' %}sidebar-link-active{% else %}text-zinc-500 hover:text-zinc-950{% endif %} transition-colors font-['Epilogue'] font-medium tracking-tight hover:scale-[1.02] duration-300" href="{% url 'complaint_list' %}">
+<span class="material-symbols-outlined">forum</span>
+Complaints
+</a>
+</li>
+{% endblock %}

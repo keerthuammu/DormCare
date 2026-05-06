@@ -1,0 +1,262 @@
+{% extends 'warden/base.html' %}
+{% block title %}Manage Complaints — DormCare{% endblock %}
+{% block content %}
+
+<main class="px-20 pb-20">
+  <!-- Header -->
+  <header class="flex justify-between items-start mb-10 pt-8">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-secondary mb-1">
+        {% if hostel %}{{ hostel.name }}{% endif %}
+      </p>
+      <h1 class="font-display-lg text-4xl mb-1">
+        Hostel <i class="font-light">Complaints</i>
+      </h1>
+      <p class="text-secondary text-sm">Review and resolve resident issues.</p>
+    </div>
+    
+    <!-- Stats Row -->
+    <div class="flex gap-4">
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">Pending</p>
+        <p class="text-2xl font-black {% if stats.pending > 0 %}text-error{% endif %}">{{ stats.pending }}</p>
+      </div>
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">In Progress</p>
+        <p class="text-2xl font-black text-primary">{{ stats.in_progress }}</p>
+      </div>
+      <div class="glass-card px-6 py-3 rounded-2xl border border-white/40 text-center min-w-[120px]">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1">Resolved</p>
+        <p class="text-2xl font-black text-secondary">{{ stats.resolved }}</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter Bar -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-2">
+      <a href="?status=all&priority={{ filter_priority }}" class="px-4 py-2 rounded-full text-xs font-bold transition-all {% if filter_status == 'all' %}bg-black text-white shadow-lg{% else %}bg-white/60 text-secondary hover:bg-white{% endif %}">All</a>
+      <a href="?status=Pending&priority={{ filter_priority }}" class="px-4 py-2 rounded-full text-xs font-bold transition-all {% if filter_status == 'Pending' %}bg-error-container text-on-error-container shadow-sm{% else %}bg-white/60 text-secondary hover:bg-white{% endif %}">Pending</a>
+      <a href="?status=In Progress&priority={{ filter_priority }}" class="px-4 py-2 rounded-full text-xs font-bold transition-all {% if filter_status == 'In Progress' %}bg-blue-100 text-blue-700 shadow-sm{% else %}bg-white/60 text-secondary hover:bg-white{% endif %}">In Progress</a>
+      <a href="?status=Resolved&priority={{ filter_priority }}" class="px-4 py-2 rounded-full text-xs font-bold transition-all {% if filter_status == 'Resolved' %}bg-primary-container text-on-primary-container shadow-sm{% else %}bg-white/60 text-secondary hover:bg-white{% endif %}">Resolved</a>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <form method="GET" class="flex items-center gap-2">
+        <input type="hidden" name="status" value="{{ filter_status }}">
+        <select name="priority" onchange="this.form.submit()" class="bg-white/60 border-none rounded-full text-xs font-bold px-4 py-2 focus:ring-primary">
+          <option value="all">All Priorities</option>
+          <option value="Urgent" {% if filter_priority == 'Urgent' %}selected{% endif %}>Urgent</option>
+          <option value="High" {% if filter_priority == 'High' %}selected{% endif %}>High</option>
+          <option value="Medium" {% if filter_priority == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="Low" {% if filter_priority == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- Complaints Table -->
+  <div class="bg-white rounded-3xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] overflow-hidden border border-zinc-100">
+    {% if complaints %}
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-zinc-50 bg-zinc-50/30">
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Complaint</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Student</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Priority</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Status</th>
+          <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-secondary">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-50">
+        {% for c in complaints %}
+        <tr class="group hover:bg-surface-container-low transition-colors">
+          <td class="px-8 py-6">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0
+                {% if c.category == 'Water' %}bg-blue-100 text-blue-600
+                {% elif c.category == 'Electricity' %}bg-amber-100 text-amber-600
+                {% elif c.category == 'Cleaning' %}bg-green-100 text-green-600
+                {% elif c.category == 'Security' %}bg-red-100 text-red-600
+                {% else %}bg-zinc-100 text-zinc-500{% endif %}">
+                <span class="material-symbols-outlined text-sm">
+                  {% if c.category == 'Water' %}water_drop
+                  {% elif c.category == 'Electricity' %}bolt
+                  {% elif c.category == 'Cleaning' %}cleaning_services
+                  {% elif c.category == 'Security' %}shield
+                  {% else %}construction{% endif %}
+                </span>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-on-surface">{{ c.title }}</p>
+                <p class="text-xs text-secondary mt-0.5">{{ c.category }} · {{ c.created_at|date:"M d, Y" }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-8 py-6">
+            <p class="text-sm font-medium text-on-surface">{{ c.student.user.get_full_name|default:c.student.user.username }}</p>
+            <p class="text-xs text-secondary">{{ c.student.room.room_number|default:"No Room" }}</p>
+          </td>
+          <td class="px-8 py-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider
+              {% if c.priority == 'Urgent' %}bg-error-container text-on-error-container
+              {% elif c.priority == 'High' %}bg-amber-100 text-amber-700
+              {% elif c.priority == 'Medium' %}bg-blue-50 text-blue-700
+              {% else %}bg-zinc-100 text-zinc-600{% endif %}">
+              <span class="w-1 h-1 rounded-full bg-current"></span>
+              {{ c.priority }}
+            </span>
+          </td>
+          <td class="px-8 py-6">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full
+              {% if c.status == 'Resolved' %}bg-primary-container text-on-primary-container
+              {% elif c.status == 'In Progress' %}bg-blue-100 text-blue-700
+              {% elif c.status == 'Rejected' %}bg-zinc-100 text-zinc-500
+              {% else %}bg-amber-100 text-amber-700{% endif %}">
+              {{ c.status }}
+            </span>
+          </td>
+          <td class="px-8 py-6">
+            <div class="flex items-center gap-2">
+              <button onclick="openManageModal('{{ c.id }}', '{{ c.title|escapejs }}', '{{ c.student.user.get_full_name|default:c.student.user.username|escapejs }}', '{{ c.status }}', '{{ c.priority }}', '{{ c.description|escapejs }}')" class="w-8 h-8 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-black hover:text-white transition-all shadow-sm" title="Manage Complaint">
+                <span class="material-symbols-outlined text-sm">visibility</span>
+              </button>
+              {% if c.status != 'Resolved' %}
+              <button onclick="quickResolve('{{ c.id }}')" class="w-8 h-8 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-primary hover:text-white transition-all shadow-sm" title="Quick Resolve">
+                <span class="material-symbols-outlined text-sm">check</span>
+              </button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-3xl text-secondary">sentiment_satisfied</span>
+      </div>
+      <h3 class="font-bold text-lg">No complaints found</h3>
+      <p class="text-secondary text-sm max-w-xs">Everything seems to be in order for your hostel.</p>
+    </div>
+    {% endif %}
+  </div>
+</main>
+
+<!-- Manage Complaint Modal -->
+<div id="manageModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-900/40 backdrop-blur-sm hidden opacity-100 transition-opacity">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden scale-100 transition-transform relative">
+        <button onclick="document.getElementById('manageModal').classList.add('hidden')" class="absolute top-6 right-6 text-zinc-400 hover:text-zinc-900 transition-colors">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="p-8">
+            <h2 class="font-headline-md text-2xl mb-1">Manage Complaint</h2>
+            <p id="modalStudentName" class="text-zinc-500 text-sm mb-6 font-bold"></p>
+            
+            <div class="mb-6 p-4 bg-zinc-50 rounded-xl border border-zinc-100">
+                <h3 id="modalComplaintTitle" class="font-bold text-zinc-900 mb-2"></h3>
+                <p id="modalComplaintDesc" class="text-sm text-zinc-600"></p>
+            </div>
+            
+            <form id="manageForm" method="post" action="" class="space-y-4" onsubmit="submitManageForm(event)">
+                {% csrf_token %}
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Status</label>
+                        <select id="modalStatus" name="status" class="w-full rounded-lg border-zinc-200 focus:border-primary focus:ring-primary text-sm p-3">
+                            {% for val, label in status_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Priority</label>
+                        <select id="modalPriority" name="priority" class="w-full rounded-lg border-zinc-200 focus:border-primary focus:ring-primary text-sm p-3">
+                            {% for val, label in priority_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-4 flex gap-4">
+                    <button type="button" onclick="document.getElementById('manageModal').classList.add('hidden')" class="w-1/3 py-4 bg-zinc-100 text-zinc-700 rounded-xl font-bold hover:bg-zinc-200 transition-colors">Cancel</button>
+                    <button type="submit" class="w-2/3 py-4 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-colors">Save Updates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openManageModal(id, title, student, status, priority, desc) {
+        document.getElementById('modalStudentName').textContent = "Submitted by " + student;
+        document.getElementById('modalComplaintTitle').textContent = title;
+        document.getElementById('modalComplaintDesc').textContent = desc;
+        document.getElementById('modalStatus').value = status;
+        document.getElementById('modalPriority').value = priority;
+        
+        const form = document.getElementById('manageForm');
+        const baseUrl = "{% url 'warden_update_complaint' pk=0 %}";
+        form.action = baseUrl.replace('0', id);
+        
+        document.getElementById('manageModal').classList.remove('hidden');
+    }
+
+    async function submitManageForm(event) {
+        event.preventDefault();
+        const form = event.target;
+        const formData = new FormData(form);
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to update complaint.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred.');
+        }
+    }
+
+    async function quickResolve(id) {
+        if (!confirm('Mark this complaint as resolved?')) return;
+        
+        const baseUrl = "{% url 'warden_update_complaint' pk=0 %}";
+        const url = baseUrl.replace('0', id);
+        
+        const formData = new FormData();
+        formData.append('status', 'Resolved');
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to resolve complaint.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred.');
+        }
+    }
+</script>
+
+{% endblock %}

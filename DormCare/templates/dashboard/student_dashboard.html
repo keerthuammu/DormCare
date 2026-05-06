@@ -1,0 +1,167 @@
+{% extends 'dashboard/base_student.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Asymmetrical Floating Bento Grid -->
+<div class="bento-grid">
+    <!-- Hero Title Card (Double Wide) -->
+    <div class="md:col-span-2 md:row-span-2 relative overflow-hidden rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] bg-surface-container-lowest flex flex-col justify-end p-card-padding group min-h-[300px]">
+        <img class="absolute inset-0 w-full h-full object-cover opacity-20 grayscale hover:grayscale-0 transition-all duration-700 ease-in-out group-hover:scale-110" 
+             src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=2069&auto=format&fit=crop" 
+             alt="Modern hostel building"/>
+        <div class="relative z-10">
+            <span class="inline-block px-4 py-1 bg-primary-container text-on-primary-container rounded-full text-label-caps mb-6 font-label-caps font-bold">Residency Active</span>
+            <h1 class="font-display-lg text-display-lg text-on-background max-w-md leading-tight mb-2">Welcome Back,<br/><span class="italic font-normal">{{ profile.user.first_name|default:profile.user.username }}</span></h1>
+            <p class="font-body-md text-zinc-500 max-w-sm">Manage your stay, track requests, and access campus amenities all in one place.</p>
+        </div>
+    </div>
+
+    <!-- Room Info Widget -->
+    <div class="bg-surface-container-lowest p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+        <div class="flex justify-between items-start">
+            <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-secondary-container">domain</span>
+            </div>
+            <span class="{% if profile.approved %}text-primary{% else %}text-amber-500{% endif %} font-bold font-label-caps text-label-caps uppercase tracking-widest">
+                {% if profile.approved %}Verified{% else %}Pending{% endif %}
+            </span>
+        </div>
+        <div class="mt-8">
+            <div class="text-headline-md font-display-lg mb-1 truncate">{{ profile.room.room_number|default:"No Room" }}</div>
+            <div class="text-on-surface-variant font-body-md truncate">{{ profile.hostel.name|default:"Unassigned Hostel" }}</div>
+        </div>
+    </div>
+
+    <!-- Complaint Stats Widget -->
+    <div class="bg-primary-container p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300 group cursor-pointer">
+        <div class="flex justify-between items-start">
+            <span class="material-symbols-outlined text-4xl text-on-primary-container" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+            <span class="text-on-primary-container font-bold font-label-caps text-label-caps">{{ stats.pending|default:"0" }} Active</span>
+        </div>
+        <div class="mt-8">
+            <h3 class="font-headline-md text-xl text-on-primary-container mb-4 font-bold">New Complaint</h3>
+            <a href="{% url 'student_complaint_list' %}" class="w-full py-3 bg-white rounded-full font-bold text-black flex items-center justify-center gap-2 hover:bg-black hover:text-white transition-colors">
+                Lodge Now
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Image Card: Lifestyle (Tall) -->
+    <div class="md:row-span-2 relative overflow-hidden rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] bg-surface-container-highest group min-h-[300px]">
+        <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+             src="https://images.unsplash.com/photo-1540518614846-7eded433c457?q=80&w=2057&auto=format&fit=crop" 
+             alt="Student Lifestyle"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-8 left-8 right-8 text-white">
+            <div class="text-[10px] font-bold mb-2 opacity-80 uppercase tracking-widest text-primary-fixed">Campus Life</div>
+            <div class="font-headline-md text-2xl leading-tight">Explore the<br/><span class="italic">Dining Menu</span></div>
+        </div>
+    </div>
+
+    <!-- Complaint Card: Recent -->
+    <div class="md:col-span-2 glass-card bg-white/60 backdrop-blur-xl border border-white/40 p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] relative">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">history</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-zinc-500">Latest Request</span>
+            </div>
+            <a href="{% url 'student_complaint_list' %}" class="text-xs font-bold text-primary hover:underline">View All</a>
+        </div>
+        
+        {% if recent_complaints %}
+            {% with c=recent_complaints|first %}
+            <div class="flex justify-between items-start mb-4">
+                <span class="px-3 py-1 
+                    {% if c.priority == 'Urgent' %}bg-error-container text-on-error-container
+                    {% elif c.priority == 'High' %}bg-amber-100 text-amber-800
+                    {% else %}bg-zinc-100 text-zinc-500{% endif %} 
+                    rounded-full text-[10px] font-bold uppercase tracking-widest">{{ c.priority }}</span>
+                <span class="font-display-lg text-3xl text-on-surface-variant opacity-20 italic">#{{ c.id|add:4000 }}</span>
+            </div>
+            <h4 class="font-headline-md text-xl italic mb-2 truncate" title="{{ c.title }}">{{ c.title }}</h4>
+            <p class="text-on-surface-variant font-body-md text-sm mb-6 line-clamp-2">{{ c.description }}</p>
+            
+            <div class="mb-4">
+                <div class="flex justify-between text-[10px] font-bold mb-2 uppercase tracking-widest text-zinc-400">
+                    <span>Resolution Progress</span>
+                    <span class="{% if c.status == 'Resolved' %}text-primary{% elif c.status == 'Rejected' %}text-error{% else %}text-blue-500{% endif %}">{{ c.status }}</span>
+                </div>
+                <div class="w-full h-1 bg-zinc-100 rounded-full overflow-hidden">
+                    <div class="bg-primary h-full 
+                        {% if c.status == 'Resolved' %}w-full
+                        {% elif c.status == 'In Progress' %}w-2/3
+                        {% elif c.status == 'Rejected' %}w-0
+                        {% else %}w-1/4{% endif %} transition-all duration-500"></div>
+                </div>
+            </div>
+            {% endwith %}
+        {% else %}
+            <div class="flex flex-col items-center justify-center py-8 text-center">
+                <span class="material-symbols-outlined text-4xl text-zinc-300 mb-2">check_circle</span>
+                <p class="text-zinc-400 italic text-sm">You have no active complaints.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Stats Widget: Performance/Time -->
+    <div class="bg-surface-container-lowest p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+        <div class="w-12 h-12 rounded-full bg-tertiary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-tertiary-container">timer</span>
+        </div>
+        <div class="mt-8">
+            <div class="text-headline-md font-display-lg mb-1">
+                {% if stats.days_since_last != None %}{{ stats.days_since_last }}d{% else %}—{% endif %}
+            </div>
+            <div class="text-on-surface-variant font-body-md text-sm">Since Last Report</div>
+        </div>
+    </div>
+
+    <!-- Small Action Cards Grid Cluster -->
+    <div class="grid grid-cols-2 gap-4">
+        <div class="bg-surface-container-low p-6 rounded-xl hover:bg-white border border-transparent hover:border-zinc-200 transition-all cursor-pointer group flex flex-col items-center justify-center text-center">
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">restaurant_menu</span>
+            <div class="mt-2 font-bold text-xs uppercase tracking-widest text-zinc-500 group-hover:text-zinc-900">Mess</div>
+        </div>
+        <div class="bg-surface-container-low p-6 rounded-xl hover:bg-white border border-transparent hover:border-zinc-200 transition-all cursor-pointer group flex flex-col items-center justify-center text-center">
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">local_laundry_service</span>
+            <div class="mt-2 font-bold text-xs uppercase tracking-widest text-zinc-500 group-hover:text-zinc-900">Laundry</div>
+        </div>
+        <div class="bg-surface-container-low p-6 rounded-xl hover:bg-white border border-transparent hover:border-zinc-200 transition-all cursor-pointer group flex flex-col items-center justify-center text-center">
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">vpn_key</span>
+            <div class="mt-2 font-bold text-xs uppercase tracking-widest text-zinc-500 group-hover:text-zinc-900">Gate Pass</div>
+        </div>
+        <div class="bg-surface-container-low p-6 rounded-xl hover:bg-white border border-transparent hover:border-zinc-200 transition-all cursor-pointer group flex flex-col items-center justify-center text-center">
+            <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">support_agent</span>
+            <div class="mt-2 font-bold text-xs uppercase tracking-widest text-zinc-500 group-hover:text-zinc-900">Support</div>
+        </div>
+    </div>
+
+    <!-- Roommates / Community Card -->
+    <div class="md:col-span-2 bg-white rounded-xl p-card-padding shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] relative border border-zinc-100">
+        <div class="flex justify-between items-start mb-6">
+            <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-bold uppercase tracking-widest">Community</span>
+            <span class="font-display-lg text-2xl text-on-surface-variant opacity-20 italic">Roommates</span>
+        </div>
+        <div class="flex flex-col gap-4 mt-8">
+            {% for roommate in roommates %}
+            <div class="flex items-center justify-between group p-2 hover:bg-zinc-50 rounded-lg transition-colors">
+                <div class="flex items-center gap-3">
+                    <img alt="Avatar" class="w-10 h-10 rounded-full object-cover ring-2 ring-transparent group-hover:ring-primary/20 transition-all" 
+                         src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ roommate.user.username }}"/>
+                    <div>
+                        <p class="font-bold text-sm">{{ roommate.user.get_full_name|default:roommate.user.username }}</p>
+                        <p class="text-xs text-zinc-500">{{ roommate.department }}</p>
+                    </div>
+                </div>
+                <button class="material-symbols-outlined text-sm p-2 rounded-full text-zinc-400 group-hover:text-primary group-hover:bg-primary/10 transition-all">chat</button>
+            </div>
+            {% empty %}
+            <div class="text-center py-6">
+                <p class="text-zinc-400 italic text-sm">No roommates assigned to your room.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

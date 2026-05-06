@@ -1,0 +1,33 @@
+<!-- TopAppBar (Floating) -->
+<header class="fixed top-0 left-0 right-0 z-50 flex justify-center w-full">
+    <nav class="bg-white/60 dark:bg-black/60 backdrop-blur-xl rounded-full mt-6 mx-auto w-fit px-8 py-3 border border-white/20 shadow-[0_40px_80px_-15px_rgba(0,0,0,0.08)] flex items-center gap-8">
+        <div class="text-2xl font-bold tracking-tighter text-black dark:text-white italic">DormCare</div>
+        <div class="hidden md:flex items-center gap-2">
+            <a class="{% if request.resolver_match.url_name == 'student_dashboard' %}bg-[#D8F27C] text-black{% else %}text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white{% endif %} rounded-full px-6 py-2 font-bold font-['Epilogue'] tracking-tight text-sm hover:scale-105 transition-all duration-300 ease-out active:scale-95 cursor-pointer" 
+               href="{% url 'student_dashboard' %}">Overview</a>
+            {% if profile.approved and profile.room %}
+            <a class="{% if request.resolver_match.url_name == 'student_complaint_list' %}bg-[#D8F27C] text-black{% else %}text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white{% endif %} rounded-full px-6 py-2 font-bold font-['Epilogue'] tracking-tight text-sm hover:scale-105 transition-all duration-300 ease-out active:scale-95 cursor-pointer" 
+               href="{% url 'student_complaint_list' %}">Complaints</a>
+            {% endif %}
+            <a class="{% if request.resolver_match.url_name == 'student_my_profile' %}bg-[#D8F27C] text-black{% else %}text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white{% endif %} rounded-full px-6 py-2 font-bold font-['Epilogue'] tracking-tight text-sm hover:scale-105 transition-all duration-300 ease-out active:scale-95 cursor-pointer" 
+               href="{% url 'student_my_profile' %}">Profile</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="material-symbols-outlined text-on-surface-variant hover:scale-105 transition-all duration-300 ease-out active:scale-95 cursor-pointer relative">
+                notifications
+                <span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+            </button>
+            <form method="post" action="{% url 'logout' %}" class="inline m-0 p-0">
+                {% csrf_token %}
+                <button type="submit" title="Logout" class="material-symbols-outlined text-on-surface-variant hover:scale-105 transition-all duration-300 ease-out active:scale-95 cursor-pointer">logout</button>
+            </form>
+            <a href="{% url 'student_my_profile' %}" class="block hover:scale-105 transition-transform duration-200">
+                {% if profile %}
+                <img alt="Student profile" class="w-10 h-10 rounded-full object-cover border-2 {% if request.resolver_match.url_name == 'student_my_profile' %}border-primary{% else %}border-[#D8F27C]{% endif %}" src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ profile.user.username }}"/>
+                {% else %}
+                <div class="w-10 h-10 rounded-full bg-zinc-200 border-2 {% if request.resolver_match.url_name == 'student_my_profile' %}border-primary{% else %}border-[#D8F27C]{% endif %}"></div>
+                {% endif %}
+            </a>
+        </div>
+    </nav>
+</header>

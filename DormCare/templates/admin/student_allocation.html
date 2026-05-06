@@ -1,0 +1,107 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto space-y-16">
+<!-- Quick Allocation Section -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h2 class="font-headline-md text-headline-md text-on-surface">Quick Allocation</h2>
+<span class="text-primary material-symbols-outlined text-4xl">add_task</span>
+</div>
+<div class="glass-panel rounded-xl p-card-padding soft-shadow space-y-8">
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest block mb-3">Select Student</label>
+<select class="w-full bg-surface-container-lowest border-b-2 border-outline-variant focus:border-primary text-on-surface font-body-lg text-body-lg py-3 px-4 rounded-t-lg outline-none transition-colors appearance-none">
+<option>Elena Rostova - Engineering</option>
+<option>Marcus Chen - Arts</option>
+<option>Sarah Jenkins - Science</option>
+</select>
+</div>
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest block mb-3">Select Hostel/Room</label>
+<select class="w-full bg-surface-container-lowest border-b-2 border-outline-variant focus:border-primary text-on-surface font-body-lg text-body-lg py-3 px-4 rounded-t-lg outline-none transition-colors appearance-none">
+<option>North Wing - Room 302</option>
+<option>South Wing - Room 105</option>
+<option>East Wing - Room 410</option>
+</select>
+</div>
+<button class="w-full bg-primary-container text-on-primary-container font-label-caps text-label-caps uppercase tracking-widest px-8 py-5 rounded-full hover:bg-primary hover:text-on-primary transition-all duration-300 flex items-center justify-center gap-2">
+                            Confirm Assignment
+                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Editorial Feed - Pending Requests -->
+<section class="space-y-8">
+<h2 class="font-headline-md text-headline-md text-on-surface">Recent Activity</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Large asymmetrical card -->
+<div class="md:col-span-2 bg-surface-container-high p-card-padding rounded-lg soft-shadow flex flex-col justify-between min-h-[200px]">
+<div class="flex justify-between items-start">
+<div>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">New Request</span>
+<h3 class="font-headline-md text-2xl text-on-surface mt-2">Davit Alaba</h3>
+</div>
+<div class="bg-white/50 px-3 py-1 rounded-full text-xs font-bold">URGENT</div>
+</div>
+<div class="mt-8 flex justify-between items-center">
+<p class="text-on-surface-variant font-body-md italic">Awaiting West Wing allocation...</p>
+<button class="text-primary font-bold hover:underline">Review</button>
+</div>
+</div>
+<!-- Small card -->
+<div class="bg-surface-container rounded-lg p-6 flex flex-col gap-4">
+<span class="material-symbols-outlined text-on-surface-variant">check_circle</span>
+<div class="text-on-surface font-bold">Liam Smith</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-tighter">Allocated to Room 204</div>
+</div>
+<!-- Small card -->
+<div class="bg-surface-container rounded-lg p-6 flex flex-col gap-4">
+<span class="material-symbols-outlined text-on-surface-variant">person</span>
+<div class="text-on-surface font-bold">Sophia Loren</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-tighter">Profile Incomplete</div>
+</div>
+</div>
+</section>
+<!-- Resolution Sidebar (Vertical Timeline) -->
+<section>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-8">Resolution Log</h2>
+<div class="relative pl-8 space-y-12 border-l-2 border-outline-variant">
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-primary border-4 border-background"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-2 block">10:45 AM</span>
+<div class="glass-panel p-4 rounded-lg">
+<p class="text-on-surface font-bold">Room 105 Cleaned</p>
+<p class="text-sm text-on-surface-variant">Janitorial staff confirmed North Wing 105 is ready for Marcus Chen.</p>
+</div>
+</div>
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-outline-variant border-4 border-background"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-2 block">09:12 AM</span>
+<div class="glass-panel p-4 rounded-lg">
+<p class="text-on-surface font-bold">Key Card Issued</p>
+<p class="text-sm text-on-surface-variant">Sarah Jenkins received her digital access key for East Wing.</p>
+</div>
+</div>
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-outline-variant border-4 border-background"></div>
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-2 block">YESTERDAY</span>
+<div class="glass-panel p-4 rounded-lg opacity-60">
+<p class="text-on-surface font-bold">Maintenance Resolved</p>
+<p class="text-sm text-on-surface-variant">AC repair completed in Room 410.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer In-Feed -->
+<footer class="flex flex-col gap-6 pt-24 border-t border-outline-variant text-[10px] uppercase tracking-[0.2em] font-semibold text-slate-400">
+<div class="flex justify-between w-full">
+<a class="hover:text-lime-500 transition-colors" href="#">Support</a>
+<a class="hover:text-lime-500 transition-colors" href="#">Contact</a>
+<a class="hover:text-lime-500 transition-colors" href="#">Policies</a>
+</div>
+<div class="text-center opacity-60">© 2024 DormCare Hospitality Systems. Premium Allocation Suite.</div>
+</footer>
+</div>
+
+{% endblock %}

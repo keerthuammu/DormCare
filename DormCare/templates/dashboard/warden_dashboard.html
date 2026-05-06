@@ -1,0 +1,220 @@
+{% extends 'warden/base.html' %}
+{% block title %}Warden Dashboard — DormCare{% endblock %}
+{% block content %}
+
+<!-- Page message -->
+<div id="page-message" class="hidden mx-8 mb-4 px-6 py-4 rounded-xl font-bold text-sm"></div>
+
+{% if not hostel %}
+<!-- No hostel -->
+<div class="flex flex-col items-center justify-center py-40 text-center px-8">
+  <div class="w-24 h-24 rounded-full bg-surface-container flex items-center justify-center mb-6">
+    <span class="material-symbols-outlined text-5xl text-secondary">domain_disabled</span>
+  </div>
+  <h2 class="font-display-lg text-3xl mb-2">No Hostel Assigned</h2>
+  <p class="text-secondary max-w-md">You have not been assigned to a hostel yet. Please contact your administrator.</p>
+</div>
+
+{% else %}
+
+<!-- ── BENTO GRID ───────────────────────────────────────────────── -->
+<main class="px-20 pb-20">
+  <div class="bento-grid">
+
+    <!-- CARD 1: Hero Title (double wide, double tall) -->
+    <div class="col-span-2 row-span-2 relative overflow-hidden rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] bg-surface-container-lowest flex flex-col justify-end p-card-padding group min-h-[340px]">
+      <img class="absolute inset-0 w-full h-full object-cover opacity-20 grayscale hover:grayscale-0 transition-all duration-700 ease-in-out group-hover:scale-110"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhXAT9XjBAZqWXb1J2zBbQyU9JFFGSTI93FRGpGXfD28xaN4ey4VmWpqYiKICFr64NUTrqqUT52baYFScAU-q2CYxU-IfMNTeV4ZhT1pYxt5dsYk-h51aulLHI5Yzw_KRApAYPXSB_4ms0mOD7Jdt1tmGh-jtMvmni92zpwAhYG5g3PxJQxbZ7Kcu4R7FBT-S7E72prFJPQmtqL_1M4dPjYYaEysMNQ_DkkRw3WcIsjKKHiLKfQPnyb8p_Af_Rg8T0ypRsUG1JAQk"
+        alt="Hostel building"/>
+      <div class="relative z-10">
+        <span class="inline-block px-4 py-1 bg-primary-container text-on-primary-container rounded-full text-label-caps mb-6 font-['Manrope'] font-semibold uppercase tracking-widest">
+          {{ hostel.name }} · System Active
+        </span>
+        <h1 class="font-['Epilogue'] text-display-lg text-on-background max-w-md leading-tight">
+          Manage Dorm <i class="font-light">Operations</i> with Clarity
+        </h1>
+        <p class="text-on-surface-variant font-['Manrope'] mt-3 text-base">
+          Logged in as <strong>{{ warden.get_full_name|default:warden.username }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- CARD 2: Occupancy Rate -->
+    <div class="bg-surface-container-lowest p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+      <div class="flex justify-between items-start">
+        <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-surface-variant">bed</span>
+        </div>
+        <span class="font-['Manrope'] font-bold text-label-caps text-[10px] uppercase tracking-widest
+          {% if occupancy_pct >= 90 %}text-error{% elif occupancy_pct >= 75 %}text-amber-500{% else %}text-primary{% endif %}">
+          {{ total_occupied }}/{{ total_capacity }} beds
+        </span>
+      </div>
+      <div>
+        <div class="text-display-lg font-['Epilogue'] mb-1">{{ occupancy_pct }}%</div>
+        <div class="text-on-surface-variant font-['Manrope'] text-sm">Occupancy Rate</div>
+        <div class="mt-3 w-full bg-surface-container-highest rounded-full h-1.5">
+          <div class="{% if occupancy_pct >= 90 %}bg-error{% elif occupancy_pct >= 75 %}bg-amber-400{% else %}bg-primary{% endif %} h-1.5 rounded-full transition-all"
+            style="width: {{ occupancy_pct }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: Quick Action — Register Resident -->
+    <div class="bg-primary-container p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+      <span class="material-symbols-outlined text-4xl text-on-primary-container" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+      <div>
+        <h3 class="font-['Epilogue'] text-headline-md text-on-primary-container mb-4">Register Resident</h3>
+        <a href="{% url 'warden_students' %}" class="w-full py-4 bg-white rounded-full font-bold text-black flex items-center justify-center gap-2 hover:bg-black hover:text-white transition-colors font-['Manrope']">
+          Quick Entry
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- CARD 4: Complaint Feed (urgent) — double wide -->
+    {% if urgent_complaints %}
+    <div class="col-span-2 glass-card border border-white/20 p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] relative">
+      <div class="flex justify-between items-start mb-8">
+        <span class="px-3 py-1 bg-error-container text-on-error-container rounded-full text-[10px] font-bold uppercase tracking-widest font-['Manrope']">Urgent</span>
+        <span class="font-['Epilogue'] text-headline-md text-on-surface-variant opacity-20 italic">#{{ hostel.name|truncatechars:8 }}</span>
+      </div>
+      {% with c=urgent_complaints.0 %}
+      <h4 class="font-['Epilogue'] text-headline-md italic mb-4">{{ c.title }}</h4>
+      <p class="text-on-surface-variant font-['Manrope'] text-base mb-8 max-w-lg">{{ c.description|truncatechars:160 }}</p>
+      {% endwith %}
+      <div class="flex items-center gap-4">
+        <button class="px-8 py-3 bg-black text-white rounded-full font-bold hover:scale-105 transition-all font-['Manrope'] text-sm">Mark In Progress</button>
+        <button class="px-8 py-3 bg-white/40 border border-black/10 rounded-full font-medium hover:bg-white transition-all font-['Manrope'] text-sm">Dismiss</button>
+      </div>
+    </div>
+    {% else %}
+    <!-- No urgent — show all-clear card -->
+    <div class="col-span-2 glass-card border border-primary-container p-card-padding rounded-xl flex items-center gap-6">
+      <div class="w-16 h-16 rounded-full bg-primary-container flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary-container text-3xl">sentiment_satisfied</span>
+      </div>
+      <div>
+        <p class="font-['Manrope'] font-bold text-on-primary-container uppercase text-xs tracking-widest mb-1">All Clear</p>
+        <h4 class="font-['Epilogue'] text-2xl">No urgent complaints</h4>
+        <p class="text-on-surface-variant text-sm font-['Manrope'] mt-1">{{ hostel.name }} is running smoothly.</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- CARD 5: Avg Response / Complaints performance -->
+    <div class="bg-surface-container-lowest p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+      <div class="w-12 h-12 rounded-full bg-tertiary-container flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-tertiary-container">task_alt</span>
+      </div>
+      <div>
+        <div class="font-['Epilogue'] text-headline-md mb-1">{{ resolution_rate }}%</div>
+        <div class="text-on-surface-variant font-['Manrope'] text-sm">Resolution Rate</div>
+        <div class="mt-3 flex gap-3 text-xs font-['Manrope']">
+          <span class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded-full font-bold">{{ resolved_complaints }} Resolved</span>
+          <span class="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full font-bold">{{ pending_complaints }} Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6: Quick Actions 2×2 Grid -->
+    <div class="grid grid-cols-2 gap-4">
+      <a href="{% url 'warden_complaints' %}" class="bg-surface-container-low p-6 rounded-xl hover:bg-white transition-colors cursor-pointer group">
+        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">description</span>
+        <div class="mt-4 font-bold text-sm font-['Manrope']">Reports</div>
+        <p class="text-xs text-secondary mt-1 font-['Manrope']">{{ total_complaints }} total</p>
+      </a>
+      <div class="bg-surface-container-low p-6 rounded-xl hover:bg-white transition-colors cursor-pointer group">
+        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">chat_bubble</span>
+        <div class="mt-4 font-bold text-sm font-['Manrope']">Broadcast</div>
+        <p class="text-xs text-secondary mt-1 font-['Manrope']">{{ student_count }} residents</p>
+      </div>
+      <a href="{% url 'warden_students' %}" class="bg-surface-container-low p-6 rounded-xl hover:bg-white transition-colors cursor-pointer group">
+        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">groups</span>
+        <div class="mt-4 font-bold text-sm font-['Manrope']">Students</div>
+        <p class="text-xs text-secondary mt-1 font-['Manrope']">{{ approved_students }} active</p>
+      </a>
+      <a href="{% url 'warden_rooms' %}" class="bg-surface-container-low p-6 rounded-xl hover:bg-white transition-colors cursor-pointer group">
+        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">bed</span>
+        <div class="mt-4 font-bold text-sm font-['Manrope']">Rooms</div>
+        <p class="text-xs text-secondary mt-1 font-['Manrope']">{{ total_vacant }} free beds</p>
+      </a>
+    </div>
+
+    <!-- CARD 7: Lifestyle / Wellness image card (row-span-2) -->
+    <div class="row-span-2 relative overflow-hidden rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] bg-surface-container-highest group min-h-[280px]">
+      <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBEV0xh8eLgdH4VCEvvFZajJIhvQmHUKlYFlCsQLxVzLIq0sm_NNqeQQgftargAHlJTjXaVtu6z5oUNbuBXoK_mLJv9TCu6jilFENFs27MyOAvnnGOyiYRRarP2AfuTCV7yJIHhH3O76P4_w760YmtNnoH1ZdNZfy16MAc5GFIi0qxwz8MKWWyTJmA2U4B8zkQJ1lCaOVNaEfFQPlk-Mpo4_CexKsWan1om3yoc-irD4NjQ40ul04o7bg1GILk1SuFVsOlATCOgXY"
+        alt="Resident Wellness"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <div class="absolute bottom-8 left-8 right-8 text-white">
+        <div class="text-label-caps font-['Manrope'] mb-2 opacity-80 uppercase tracking-widest">Hostel Life</div>
+        <div class="font-['Epilogue'] text-headline-md text-2xl">Resident Wellness</div>
+      </div>
+    </div>
+
+    <!-- CARD 8: Recent Complaint / Service Request -->
+    <div class="col-span-2 bg-surface-container-lowest p-card-padding rounded-xl shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)] relative">
+      {% if recent_complaints %}
+      {% with c=recent_complaints.0 %}
+      <div class="flex justify-between items-start mb-8">
+        <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-bold uppercase tracking-widest font-['Manrope']">{{ c.status }}</span>
+        <span class="font-['Epilogue'] text-headline-md text-on-surface-variant opacity-20 italic">#{{ forloop.counter }}</span>
+      </div>
+      <h4 class="font-['Epilogue'] text-headline-md italic mb-4 text-2xl">{{ c.title }}</h4>
+      <p class="text-on-surface-variant font-['Manrope'] text-base mb-8 max-w-lg">{{ c.description|truncatechars:140 }}</p>
+      <div class="flex items-center gap-4">
+        <button class="px-8 py-3 bg-primary-container text-on-primary-container rounded-full font-bold hover:scale-105 transition-all font-['Manrope'] text-sm">Fulfil Request</button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold font-['Manrope']">
+            {{ c.student.user.first_name|first|upper }}{{ c.student.user.last_name|first|upper }}
+          </div>
+          <span class="text-sm font-['Manrope'] text-on-surface-variant">{{ c.student.user.get_full_name|default:c.student.user.username }}</span>
+        </div>
+      </div>
+      {% endwith %}
+      {% else %}
+      <div class="flex items-center gap-6 py-8">
+        <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-3xl text-secondary">inbox</span>
+        </div>
+        <div>
+          <h4 class="font-['Epilogue'] text-2xl italic">No complaints yet</h4>
+          <p class="text-on-surface-variant font-['Manrope'] text-sm mt-1">{{ hostel.name }} is complaint-free!</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- CARD 9: Campus Overview wide image -->
+    <div class="col-span-3 relative overflow-hidden rounded-xl h-[280px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)]">
+      <img class="absolute inset-0 w-full h-full object-cover"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNuEWjrlaXURG_zLFl183SVSRFfOVvsNyNYv6wwpgi99Lc2qhQpucx_RbjURZGYsgzFtIpbnlSmx7o-ymCyvxn-pO2AKSETHGuIjadrBREd0a8nAoI76Pw7CY5e0kg1YlYe9Gu6yAVXowYLaXvnlD8z7jIt8PXUHQ7me0CHhhqZQwfOG2pf-1RbT6ByhA7nWaoEA5CdzbMqk12-qpohjy0qqy9yz-uqK380ExjFXyB33kmGZkNQBw0ab3nzeoqNJRGnrK-NWI3uYE"
+        alt="Campus overview"/>
+      <div class="absolute inset-0 bg-black/10"></div>
+      <div class="absolute top-6 left-6 glass-card px-4 py-2 rounded-full border border-white/40 flex items-center gap-2">
+        <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+        <span class="text-xs font-bold uppercase tracking-widest text-black font-['Manrope']">{{ hostel.name }} — Campus Overview</span>
+      </div>
+      <!-- Floating stats over image -->
+      <div class="absolute bottom-6 right-6 flex gap-4">
+        <div class="glass-card px-5 py-3 rounded-xl border border-white/40 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-secondary font-['Manrope']">Students</p>
+          <p class="text-2xl font-black font-['Epilogue']">{{ student_count }}</p>
+        </div>
+        <div class="glass-card px-5 py-3 rounded-xl border border-white/40 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-secondary font-['Manrope']">Rooms</p>
+          <p class="text-2xl font-black font-['Epilogue']">{{ total_rooms }}</p>
+        </div>
+        <div class="glass-card px-5 py-3 rounded-xl border border-white/40 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-secondary font-['Manrope']">Open Issues</p>
+          <p class="text-2xl font-black font-['Epilogue'] {% if pending_complaints > 0 %}text-error{% endif %}">{{ pending_complaints }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end bento-grid -->
+</main>
+
+{% endif %}
+{% endblock %}

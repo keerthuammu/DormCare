@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Portal — DormCare{% endblock %}
+
+{% block extra_head %}
+<style>
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: auto;
+        gap: 24px;
+    }
+    @media (max-width: 1024px) {
+        .bento-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 640px) {
+        .bento-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    body {
+        background-color: #fbfaed; /* Matches the bento background */
+    }
+</style>
+{% endblock %}
+
+{% block layout %}
+{% include 'partials/student_navbar.html' %}
+
+<main class="pt-[140px] pb-32 px-6 max-w-[1440px] mx-auto min-h-screen">
+    {% block content %}
+    {% endblock %}
+</main>
+
+{% include 'partials/footer.html' %}
+{% endblock %}

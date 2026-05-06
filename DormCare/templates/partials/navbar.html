@@ -1,0 +1,21 @@
+<header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-8 py-3 rounded-full mt-6 mx-auto w-[95%] max-w-7xl border border-white/20 bg-white/60 dark:bg-black/60 backdrop-blur-xl shadow-[0_40px_100px_-15px_rgba(0,0,0,0.04)] transition-all duration-300">
+<div class="text-xl font-bold tracking-tighter text-slate-900 dark:text-white">
+    <a href="{% url 'landing' %}">DormCare</a>
+</div>
+<nav class="hidden md:flex items-center gap-8 font-['Epilogue'] tracking-tight font-medium text-sm">
+<a class="dark:text-slate-400 hover:scale-105 hover:text-lime-500 transition-all duration-300 text-on-surface px-4 py-2 rounded-full hover:bg-surface-container transition-all duration-300" href="#">Features</a>
+<a class="dark:text-slate-400 hover:scale-105 hover:text-lime-500 transition-all duration-300 text-on-surface px-4 py-2 rounded-full hover:bg-surface-container transition-all duration-300" href="#">Solutions</a>
+</nav>
+<div class="flex items-center gap-4">
+    {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="bg-primary-container text-on-primary-container px-6 py-2.5 rounded-full font-['Epilogue'] text-sm font-bold shadow-sm scale-95 active:duration-75 hover:scale-105 transition-all">Dashboard</a>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="text-slate-600 dark:text-slate-400 font-['Epilogue'] text-sm font-medium hover:scale-105 transition-all">Logout</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}" class="text-slate-600 dark:text-slate-400 font-['Epilogue'] text-sm font-medium hover:scale-105 transition-all">Login</a>
+        <a href="{% url 'register' %}" class="bg-primary-container text-on-primary-container px-6 py-2.5 rounded-full font-['Epilogue'] text-sm font-bold shadow-sm scale-95 active:duration-75 hover:scale-105 transition-all">Get Started</a>
+    {% endif %}
+</div>
+</header>

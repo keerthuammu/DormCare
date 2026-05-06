@@ -1,0 +1,251 @@
+{% extends 'dashboard/base_admin.html' %}
+{% block title %}Analytics — DormCare{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<header class="flex justify-between items-end mb-12 pt-8 pb-4">
+  <div>
+    <h2 class="font-headline-md text-headline-md text-on-background">System <span class="italic text-primary">Analytics</span></h2>
+    <p class="font-body-md text-body-md text-secondary mt-2">Operational insights and overall performance metrics.</p>
+  </div>
+  <div class="flex items-center gap-4">
+    <a href="{% url 'generate_report' %}"
+       class="flex items-center gap-2 px-6 py-3 bg-primary-container text-on-primary-container font-label-caps text-label-caps rounded-full hover:opacity-90 hover:scale-105 transition-all shadow-sm">
+      <span class="material-symbols-outlined text-sm">download</span>
+      Generate Report
+    </a>
+  </div>
+</header>
+
+<!-- KPI Cards -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-gutter mb-12">
+  <div class="glass-card rounded-lg p-card-padding flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+    <div class="flex justify-between items-start mb-6">
+      <p class="font-label-caps text-label-caps text-secondary uppercase">Total Students</p>
+      <span class="material-symbols-outlined text-primary">groups</span>
+    </div>
+    <p class="font-display-lg text-display-lg text-on-background">{{ student_count }}</p>
+    <p class="text-xs text-secondary mt-2">Registered in system</p>
+  </div>
+
+  <div class="glass-card rounded-lg p-card-padding flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+    <div class="flex justify-between items-start mb-6">
+      <p class="font-label-caps text-label-caps text-secondary uppercase">Occupancy Rate</p>
+      <span class="material-symbols-outlined text-primary">bed</span>
+    </div>
+    <p class="font-display-lg text-display-lg text-on-background">{{ occupancy_rate }}%</p>
+    <p class="text-xs text-secondary mt-2">{{ total_occupied }}/{{ total_capacity }} beds</p>
+  </div>
+
+  <div class="glass-card rounded-lg p-card-padding flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+    <div class="flex justify-between items-start mb-6">
+      <p class="font-label-caps text-label-caps text-secondary uppercase">Complaint Resolution</p>
+      <span class="material-symbols-outlined text-primary">task_alt</span>
+    </div>
+    <p class="font-display-lg text-display-lg text-on-background">{{ resolution_rate }}%</p>
+    <p class="text-xs text-secondary mt-2">{{ resolved_count }}/{{ total_complaints }} resolved</p>
+  </div>
+
+  <div class="glass-card rounded-lg p-card-padding flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
+    <div class="flex justify-between items-start mb-6">
+      <p class="font-label-caps text-label-caps text-secondary uppercase">Active Wardens</p>
+      <span class="material-symbols-outlined text-primary">admin_panel_settings</span>
+    </div>
+    <p class="font-display-lg text-display-lg text-on-background">{{ warden_count }}</p>
+    <p class="text-xs text-secondary mt-2">Across {{ hostel_count }} hostels</p>
+  </div>
+</section>
+
+<!-- Hostel Occupancy -->
+<section class="mb-12">
+  <h3 class="font-headline-md text-headline-md text-on-background mb-8">Hostel Occupancy</h3>
+  {% if hostel_stats %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+    {% for h in hostel_stats %}
+    {% with pct=h.occupancy_pct %}
+    <div class="glass-card rounded-lg p-card-padding">
+      <div class="flex justify-between items-center mb-6">
+        <h4 class="font-body-lg text-body-lg font-bold">{{ h.name }}</h4>
+        {% if pct >= 100 %}
+          <span class="px-3 py-1 bg-error-container text-on-error-container rounded-full font-label-caps text-label-caps">Critical</span>
+        {% elif pct >= 85 %}
+          <span class="px-3 py-1 bg-surface-container-high text-on-surface rounded-full font-label-caps text-label-caps">Near Full</span>
+        {% else %}
+          <span class="px-3 py-1 bg-primary-container text-on-primary-container rounded-full font-label-caps text-label-caps">Healthy</span>
+        {% endif %}
+      </div>
+      <div class="flex items-end gap-2 mb-1">
+        <span class="font-display-lg text-display-lg">{{ h.occupied }}</span>
+        <span class="font-body-md text-body-md text-secondary pb-2">/ {{ h.capacity }}</span>
+      </div>
+      <p class="text-xs text-secondary mb-3">Warden: {{ h.warden }}</p>
+      <div class="w-full bg-surface-container-highest rounded-full h-2">
+        <div class="{% if pct >= 100 %}bg-error{% else %}bg-primary{% endif %} h-2 rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+      </div>
+      <p class="text-xs text-secondary mt-2 text-right">{{ pct }}% occupied · {{ h.vacant }} beds vacant</p>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card rounded-lg p-card-padding text-center text-secondary">
+    <span class="material-symbols-outlined text-4xl mb-2 block">domain_disabled</span>
+    No hostels configured yet. <a href="{% url 'hostel_list' %}" class="text-primary underline">Add a hostel</a>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Complaints & Room Stats (2-col) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter mb-12">
+
+  <!-- Complaints by Status -->
+  <div class="glass-card rounded-lg p-card-padding">
+    <h3 class="font-body-lg font-bold mb-6 flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary">forum</span>
+      Complaints by Status
+    </h3>
+    {% if complaints_by_status %}
+    <div class="space-y-4">
+      {% for item in complaints_by_status %}
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          {% if item.status == 'Pending' %}
+            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+          {% elif item.status == 'In Progress' %}
+            <span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
+          {% elif item.status == 'Resolved' %}
+            <span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
+          {% else %}
+            <span class="w-2 h-2 rounded-full bg-error inline-block"></span>
+          {% endif %}
+          <span class="font-body-md text-on-surface">{{ item.status }}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-32 bg-surface-container-highest rounded-full h-1.5">
+            <div class="bg-primary h-1.5 rounded-full" style="width: {% widthratio item.count total_complaints 100 %}%"></div>
+          </div>
+          <span class="font-bold text-sm w-6 text-right">{{ item.count }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary text-sm">No complaints yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Complaints by Category -->
+  <div class="glass-card rounded-lg p-card-padding">
+    <h3 class="font-body-lg font-bold mb-6 flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary">category</span>
+      Complaints by Category
+    </h3>
+    {% if complaints_by_category %}
+    <div class="space-y-4">
+      {% for item in complaints_by_category %}
+      <div class="flex items-center justify-between">
+        <span class="font-body-md text-on-surface">{{ item.category }}</span>
+        <div class="flex items-center gap-3">
+          <div class="w-32 bg-surface-container-highest rounded-full h-1.5">
+            <div class="bg-primary h-1.5 rounded-full" style="width: {% widthratio item.count total_complaints 100 %}%"></div>
+          </div>
+          <span class="font-bold text-sm w-6 text-right">{{ item.count }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary text-sm">No complaints yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Room Stats Table -->
+{% if room_stats %}
+<section class="mb-12">
+  <h3 class="font-headline-md text-headline-md text-on-background mb-6">Room Summary</h3>
+  <div class="glass-card rounded-lg overflow-hidden">
+    <table class="w-full text-sm font-body-md">
+      <thead>
+        <tr class="bg-primary text-white">
+          <th class="text-left px-6 py-4 font-label-caps text-label-caps uppercase">Hostel</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase">Rooms</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase">Total Capacity</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase">Occupied</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase">Vacant</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in room_stats %}
+        <tr class="border-b border-surface-container-high hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4 font-medium">{{ r.hostel__name }}</td>
+          <td class="px-4 py-4 text-center">{{ r.total }}</td>
+          <td class="px-4 py-4 text-center">{{ r.capacity }}</td>
+          <td class="px-4 py-4 text-center">{{ r.occupied }}</td>
+          <td class="px-4 py-4 text-center {% if r.vacant == 0 %}text-error font-bold{% else %}text-primary font-bold{% endif %}">{{ r.vacant }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="bg-surface-container font-bold">
+          <td class="px-6 py-4">TOTAL</td>
+          <td class="px-4 py-4 text-center">{{ total_rooms }}</td>
+          <td class="px-4 py-4 text-center">{{ total_capacity }}</td>
+          <td class="px-4 py-4 text-center">{{ total_occupied }}</td>
+          <td class="px-4 py-4 text-center {% if total_vacant == 0 %}text-error{% else %}text-primary{% endif %}">{{ total_vacant }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- Recent Complaints Table -->
+{% if recent_complaints %}
+<section class="mb-16">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="font-headline-md text-headline-md text-on-background">Recent Complaints</h3>
+    <a href="{% url 'complaint_list' %}" class="text-sm text-primary font-medium hover:underline">View All →</a>
+  </div>
+  <div class="glass-card rounded-lg overflow-hidden">
+    <table class="w-full text-sm font-body-md">
+      <thead>
+        <tr class="bg-surface-container-high">
+          <th class="text-left px-6 py-4 font-label-caps text-label-caps uppercase text-secondary">Title</th>
+          <th class="text-left px-4 py-4 font-label-caps text-label-caps uppercase text-secondary">Student</th>
+          <th class="text-left px-4 py-4 font-label-caps text-label-caps uppercase text-secondary">Category</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase text-secondary">Priority</th>
+          <th class="text-center px-4 py-4 font-label-caps text-label-caps uppercase text-secondary">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in recent_complaints %}
+        <tr class="border-b border-surface-container hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-3 font-medium truncate max-w-[200px]">{{ c.title }}</td>
+          <td class="px-4 py-3 text-secondary">{{ c.student.user.get_full_name|default:c.student.user.username }}</td>
+          <td class="px-4 py-3 text-secondary">{{ c.category }}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2 py-1 rounded-full text-xs font-bold
+              {% if c.priority == 'Urgent' %}bg-error-container text-on-error-container
+              {% elif c.priority == 'High' %}bg-amber-100 text-amber-800
+              {% elif c.priority == 'Medium' %}bg-blue-100 text-blue-800
+              {% else %}bg-surface-container text-secondary{% endif %}">
+              {{ c.priority }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2 py-1 rounded-full text-xs font-bold
+              {% if c.status == 'Resolved' %}bg-primary-container text-on-primary-container
+              {% elif c.status == 'In Progress' %}bg-blue-100 text-blue-800
+              {% elif c.status == 'Rejected' %}bg-error-container text-on-error-container
+              {% else %}bg-amber-100 text-amber-800{% endif %}">
+              {{ c.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
